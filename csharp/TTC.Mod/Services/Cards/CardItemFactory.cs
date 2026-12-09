@@ -28,6 +28,9 @@ public sealed class CardItemFactory
     /// Create all configured cards.
     /// </summary>
     /// <returns>Tuple with number of successfully created and failed cards.</returns>
+    /// <summary>Reason the first card failed, for the startup log.</summary>
+    public string? FirstError { get; private set; }
+
     public (int created, int failed) CreateAll()
     {
         var count = _state.Cards.Count;
@@ -60,6 +63,8 @@ public sealed class CardItemFactory
                     HandbookParentId = _state.CardBase.category_id,
                     HandbookPriceRoubles = resolvedPrice,
                     FleaPriceRoubles = _state.Config.cards_tradeable_on_flea ? resolvedPrice : null,
+                    // SPT 4.1 throws when adding to the flea price db without a price
+                    AddToFleaPriceDb = _state.Config.cards_tradeable_on_flea && resolvedPrice > 0,
                 };
 
                 try
@@ -84,11 +89,11 @@ public sealed class CardItemFactory
                 catch { }
 
                 var result = _customItemService.CreateItemFromClone(details);
-                if (result.Success != true) { failed++; } else { success++; }
+                if (result.Success != true) { if (failed == 0) FirstError = $"{card.id}: {string.Join("; ", result.Errors ?? new List<string>())}"; failed++; } else { success++; }
             }
             catch (Exception ex)
             {
-                _ = ex; // count failure without extra log noise
+                if (failed == 0) FirstError = $"{card.id}: {ex.Message}";
                 failed++;
             }
         }

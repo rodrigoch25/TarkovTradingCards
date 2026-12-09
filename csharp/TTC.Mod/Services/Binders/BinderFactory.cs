@@ -55,7 +55,9 @@ public sealed class BinderFactory
                     Locales = locales,
                     HandbookParentId = _state.BinderBase.category_id,
                     HandbookPriceRoubles = b.price > 0 ? b.price : null,
-                    FleaPriceRoubles = null
+                    FleaPriceRoubles = null,
+                    // SPT 4.1 throws when adding to the flea price db without a price
+                    AddToFleaPriceDb = false
                 };
 
                 var props = new TemplateItemProperties
@@ -148,7 +150,9 @@ public sealed class BinderFactory
             Locales = locales,
             HandbookParentId = _state.BinderBase.category_id,
             HandbookPriceRoubles = mega.price > 0 ? mega.price : null,
-            FleaPriceRoubles = null
+            FleaPriceRoubles = null,
+            // SPT 4.1 throws when adding to the flea price db without a price
+            AddToFleaPriceDb = false
         };
 
         var props = new TemplateItemProperties

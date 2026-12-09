@@ -123,7 +123,9 @@ public sealed class RewardCrateFactory
 					RandomRewardType.BoosterPack => 200000,
 					_ => 5000000 // Fixed reward crates (collection rewards, multi-item barters) — high value prevents scav case from rolling them
 				},
-				FleaPriceRoubles = null
+				FleaPriceRoubles = null,
+				// SPT 4.1 throws when adding to the flea price db without a price
+				AddToFleaPriceDb = false
 			};
 
 			var prefabPath = randomType switch

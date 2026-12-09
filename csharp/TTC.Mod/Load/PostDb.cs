@@ -93,19 +93,33 @@ public sealed class PostDb : IOnLoad
 	/// </summary>
 	public Task OnLoadAsync(CancellationToken cancellationToken)
 	{
+		// Never take the whole server down: log and continue without TTC if a step throws.
+		try
+		{
+			Run();
+		}
+		catch (Exception ex)
+		{
+			_logger.Error($"[TTC][Init] Startup failed, TTC content may be missing: {ex}");
+		}
+		return Task.CompletedTask;
+	}
+
+	private void Run()
+	{
 		_logger.Info("[TTC][Init] Wiring items, traders and loot...");
 		_preSpt.EnsureLoaded();
 		var count = _state.Cards.Count;
 		if (count == 0)
 		{
 			_logger.Error("[TTC][Init] No cards loaded from config/cards.json - check that the mod is installed in SPT/user/mods/TTC with its config folder");
-			return Task.CompletedTask;
+			return;
 		}
 
 		var verbose = _state.Config.debug || _state.Config.verbose_logs;
 		var (created, failed) = _cardItemFactory.CreateAll();
 		if (failed > 0)
-			_logger.Warning($"[TTC][Cards] Created {created}, failed {failed}. Some cards may be missing in-game.");
+			_logger.Warning($"[TTC][Cards] Created {created}, failed {failed}. Some cards may be missing in-game. First error: {_cardItemFactory.FirstError}");
 		else
 			_logger.Info($"[TTC][Cards] Created {created} cards.");
 
@@ -266,7 +280,7 @@ public sealed class PostDb : IOnLoad
 		// Inject TTC cards into static containers
 		_lootInjector.InjectCardsIntoStaticLoot(_state, s => _logger.Info(s), s => _logger.Warning(s), verbose);
 		_logger.Info("[TTC] Done.");
-		return Task.CompletedTask;
+		return;
 	}
 
 }
