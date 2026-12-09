@@ -5,7 +5,7 @@ using TTC.Mod.Services.Common;
 
 namespace TTC.Mod.Load;
 
-[Injectable(TypePriority = OnLoadOrder.Preload + 10)]
+[Injectable(InjectionType.Singleton, TypePriority = OnLoadOrder.Preload + 10)]
 public sealed class PreSpt : IOnLoad
 {
 	private readonly ISptLogger<PreSpt> _logger;
@@ -19,7 +19,30 @@ public sealed class PreSpt : IOnLoad
 		_state = state;
 	}
 
+	private static readonly object LoadLock = new();
+	private static bool _loaded;
+
 	public Task OnLoadAsync(CancellationToken cancellationToken)
+	{
+		EnsureLoaded();
+		return Task.CompletedTask;
+	}
+
+	/// <summary>
+	/// Loads TTC configuration exactly once. SPT 4.1 does not guarantee that Preload-phase
+	/// IOnLoad components run in TypePriority order, so PostDb calls this too before using config.
+	/// </summary>
+	public void EnsureLoaded()
+	{
+		lock (LoadLock)
+		{
+			if (_loaded) return;
+			_loaded = true;
+			LoadConfiguration();
+		}
+	}
+
+	private void LoadConfiguration()
 	{
 		var verbose = _state.Config.debug || _state.Config.verbose_logs;
 		if (verbose) _logger.Info("[TTC][Init] Loading configuration...");
@@ -65,6 +88,5 @@ public sealed class PreSpt : IOnLoad
 		{
 			_logger.Warning($"[TTC][Config] Failed to load configuration: {ex.Message}");
 		}
-		return Task.CompletedTask;
 	}
 }

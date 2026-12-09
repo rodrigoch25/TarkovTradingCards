@@ -8,7 +8,7 @@ using TTC.Mod.Services.Quests;
 
 namespace TTC.Mod.Services.Containers;
 
-[Injectable]
+[Injectable(InjectionType.Singleton)]
 /// <summary>
 /// Creates "Kolya's Reward Package" item templates for each multi-item barter.
 /// These items are purchased from Kolya, then intercepted by RewardCrateRouter

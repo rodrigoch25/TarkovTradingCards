@@ -5,7 +5,7 @@ using TTC.Mod.Services.Common;
 
 namespace TTC.Mod.Services.Cards;
 
-[Injectable]
+[Injectable(InjectionType.Singleton)]
 /// <summary>
 /// Creates all TTC card items by cloning a base template and applying per-card overrides.
 /// </summary>

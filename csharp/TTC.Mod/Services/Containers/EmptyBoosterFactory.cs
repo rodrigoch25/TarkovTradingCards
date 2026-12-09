@@ -6,7 +6,7 @@ using TTC.Mod.Services.Common;
 
 namespace TTC.Mod.Services.Containers;
 
-[Injectable]
+[Injectable(InjectionType.Singleton)]
 /// <summary>
 /// Creates the optional "Empty Booster" container (4x4) filtered to accept TTC cards.
 /// </summary>

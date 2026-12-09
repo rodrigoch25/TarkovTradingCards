@@ -5,7 +5,7 @@ using TTC.Mod.Services.Common;
 
 namespace TTC.Mod.Services.Containers;
 
-[Injectable]
+[Injectable(InjectionType.Singleton)]
 /// <summary>
 /// Adds TTC card compatibility to specific containers (e.g., S I C C and Documents case).
 /// </summary>

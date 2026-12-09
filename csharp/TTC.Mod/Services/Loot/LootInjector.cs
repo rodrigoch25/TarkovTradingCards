@@ -3,7 +3,7 @@ using TTC.Mod.Services.Common;
 
 namespace TTC.Mod.Services.Loot;
 
-[Injectable]
+[Injectable(InjectionType.Singleton)]
 /// <summary>
 /// Orchestrates card loot injection into static containers using <see cref="LootService"/>.
 /// Keeps the public surface small by accepting log delegates and a verbose flag.

@@ -9,7 +9,7 @@ using TTC.Mod.Models;
 
 namespace TTC.Mod.Services.Traders;
 
-[Injectable]
+[Injectable(InjectionType.Singleton)]
 /// <summary>
 /// Registers the custom trader "Kolya" (Nikolai Vetrov) in SPT's database.
 /// </summary>

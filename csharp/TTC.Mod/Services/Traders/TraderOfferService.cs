@@ -6,7 +6,7 @@ using TTC.Mod.Services.Common;
 
 namespace TTC.Mod.Services.Traders;
 
-[Injectable]
+[Injectable(InjectionType.Singleton)]
 /// <summary>
 /// Publishes TTC binders and the optional Empty Booster to trader assortments.
 /// </summary>

@@ -3,7 +3,7 @@ using SPTarkov.DI.Annotations;
 
 namespace TTC.Mod.Services.Common;
 
-[Injectable]
+[Injectable(InjectionType.Singleton)]
 public sealed class State
 {
     public ModConfig Config { get; private set; } = new();

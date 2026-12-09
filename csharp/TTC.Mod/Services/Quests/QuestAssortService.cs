@@ -9,7 +9,7 @@ using TTC.Mod.Services.Common;
 
 namespace TTC.Mod.Services.Quests;
 
-[Injectable]
+[Injectable(InjectionType.Singleton)]
 /// <summary>
 /// Creates quest-gated barter deals at Kolya: trade a card for useful items.
 /// Single-item barters: direct card→item trade.
