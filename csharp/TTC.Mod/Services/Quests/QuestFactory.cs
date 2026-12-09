@@ -6,7 +6,6 @@ using SPTarkov.Server.Core.Models.Enums;
 using SPTarkov.Server.Core.Models.Spt.Mod;
 using SPTarkov.Server.Core.Models.Utils;
 using SPTarkov.Server.Core.Utils;
-using SPTarkov.Server.Core.Services;
 using SPTarkov.Server.Core.Utils.Json;
 using TTC.Mod.Models;
 using TTC.Mod.Services.Common;
@@ -621,7 +620,7 @@ public sealed class QuestFactory
 				Type = RewardType.TraderStanding,
 				Value = standing,
 				Target = QuestIds.KolyaTraderId,
-				TraderId = QuestIds.KolyaTraderId,
+				TraderId = new StringOrInt(QuestIds.KolyaTraderId, null),
 				Index = rewardIdx
 			});
 		}

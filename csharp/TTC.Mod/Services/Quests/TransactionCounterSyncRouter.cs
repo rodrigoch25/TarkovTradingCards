@@ -31,7 +31,7 @@ public sealed class TransactionCounterSyncRouter(
 ) : StaticRouter(jsonUtil, [
     new RouteAction<SyncCountersRequest>(
         "/ttc/syncCounters",
-        (url, requestData, sessionId, output) =>
+        (url, requestData, sessionId, output, ct) =>
             HandleSync(sessionId, requestData, profileHelper, httpResponseUtil, logger)
     )
 ])

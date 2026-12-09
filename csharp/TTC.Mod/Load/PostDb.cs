@@ -9,8 +9,6 @@ using TTC.Mod.Services.Binders;
 using TTC.Mod.Services.Loot;
 using TTC.Mod.Services.Bots;
 using TTC.Mod.Services.Quests;
-using SPTarkov.Server.Core.Services;
-using SPTarkov.Server.Core.Services.Mod;
 using SPTarkov.Server.Core.Servers;
 using TTC.Mod.Models;
 using SPTarkov.Server.Core.Generators;
@@ -18,7 +16,7 @@ using TTC.Mod.Services.Common;
 
 namespace TTC.Mod.Load;
 
-[Injectable(TypePriority = OnLoadOrder.Database + 50)]
+[Injectable(TypePriority = OnLoadOrder.Preload + 50)]
 /// <summary>
 /// Main orchestrator that wires TTC items, trader offers, ragfair behavior, and loot injection after DB load.
 /// </summary>
@@ -90,7 +88,7 @@ public sealed class PostDb : IOnLoad
 	/// <summary>
 	/// Entry point invoked by SPT after database load; creates items and applies runtime configuration.
 	/// </summary>
-	public Task OnLoad()
+	public Task OnLoadAsync(CancellationToken cancellationToken)
 	{
 		_logger.Info("[TTC][Init] Wiring items, traders and loot...");
 		var count = _state.Cards.Count;

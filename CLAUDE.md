@@ -4,30 +4,33 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Is
 
-An SPT (Single Player Tarkov) 4.0 server mod that adds collectible trading cards, themed binders, and containers to the game. The C# codebase lives in `csharp/`; there is a legacy TypeScript version in `src/` (SPT 3.11, not actively developed).
+An SPT (Single Player Tarkov) 4.1.6 server mod (ported from 4.0) that adds collectible trading cards, themed binders, and containers to the game. The C# codebase lives in `csharp/`; there is a legacy TypeScript version in `src/` (SPT 3.11, not actively developed).
 
 ## Build Commands
 
 ```bash
-# Requires SPT_DIR environment variable pointing to SPT 4.0 server root
-# e.g., export SPT_DIR="D:/SPT/4.0/SPT"
-
-# Build the mod
+# SPT 4.1 server libraries come from NuGet (SPTushonka.* 4.1.6), so no local SPT install is needed.
+# Release builds also write dist/TTC-<version>-SPT-4.1.6.zip (SPT/user/mods/TTC + BepInEx QuestsExtended quests).
 dotnet build csharp/TTC.Mod/TTC.Mod.csproj -c Release
+
+# Optional: also copy straight into a local install
+dotnet build csharp/TTC.Mod/TTC.Mod.csproj -c Release -p:SPT_DIR="C:/SPT/SPT"
 
 # Run config validation tool
 dotnet run --project csharp/TTC.Tools
 ```
 
-SPT assemblies are referenced via `SPT_DIR` HintPath — the build will fail if the env var is unset or the assemblies are missing.
+The client plugin (`csharp/TTC.Client`, net471/BepInEx) still references the game's DLLs via `GameRoot` and must be built on a machine with SPT installed.
+
+SPT 4.1 notes: `DatabaseService`/`DatabaseTables`/`ConfigServer` no longer exist; `Compat/DatabaseCompat.cs` wraps the injected tables (`TemplateTable`, `TradersTable`, ...) and configs so older call sites keep working. Items must be added during `OnLoadOrder.Preload` (the database integrity check rejects later additions).
 
 ## Architecture
 
-**Framework:** .NET 9.0 targeting SPT 4.0's DI system. Classes use `[Injectable(TypePriority = ...)]` for auto-discovery and ordering.
+**Framework:** .NET 10.0 targeting SPT 4.1's DI system. Classes use `[Injectable(TypePriority = ...)]` for auto-discovery and ordering.
 
 **Lifecycle (two stages):**
-1. `PreSpt` (priority: `OnLoadOrder.PreSptModLoader + 10`) — loads all JSONC/JSON config files from `config/`
-2. `PostDb` (priority: `OnLoadOrder.Database + 50`) — main orchestrator that runs after the SPT database loads. Executes in order: create cards → configure Ragfair → fence policies → create binders → create Empty Booster → publish trader offers → inject loot
+1. `PreSpt` (priority: `OnLoadOrder.Preload + 10`) — loads all JSONC/JSON config files from `config/`
+2. `PostDb` (priority: `OnLoadOrder.Preload + 50`) — main orchestrator that runs after the SPT database loads. Executes in order: create cards → configure Ragfair → fence policies → create binders → create Empty Booster → publish trader offers → inject loot
 
 **Service domains** under `csharp/TTC.Mod/Services/`:
 - **Common** — `State` (runtime state aggregator), `ConfigLoader`, `PathResolver`

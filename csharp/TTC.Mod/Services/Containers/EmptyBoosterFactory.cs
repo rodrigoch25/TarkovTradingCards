@@ -1,8 +1,6 @@
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Eft.Common.Tables;
-using SPTarkov.Server.Core.Services;
-using SPTarkov.Server.Core.Services.Mod;
 using SPTarkov.Server.Core.Models.Spt.Mod;
 using TTC.Mod.Services.Common;
 
@@ -49,6 +47,7 @@ public sealed class EmptyBoosterFactory
             var details = new NewItemFromCloneDetails
             {
                 NewId = emptyBoosterId,
+                NewItemName = $"TTC_{emptyBoosterId}",
                 ItemTplToClone = containerBase.clone_item,
                 ParentId = containerBase.item_parent,
                 Locales = locales,
@@ -124,6 +123,7 @@ public sealed class EmptyBoosterFactory
             var details = new NewItemFromCloneDetails
             {
                 NewId = cfg.id,
+                NewItemName = $"TTC_{cfg.id}",
                 ItemTplToClone = containerBase.clone_item,
                 ParentId = containerBase.item_parent,
                 Locales = locales,

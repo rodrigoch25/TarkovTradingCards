@@ -1,102 +1,63 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <LangVersion>preview</LangVersion>
     <AssemblyName>TTC.Mod</AssemblyName>
-    <Version>3.0.8</Version>
+    <Version>3.1.0</Version>
     <RootNamespace>TTC.Mod</RootNamespace>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <RepoRoot>$(MSBuildProjectDirectory)/../..</RepoRoot>
+    <DistDir>$(RepoRoot)/dist</DistDir>
+    <ZipDir>$(DistDir)/zip</ZipDir>
+    <ModDir>$(ZipDir)/SPT/user/mods/TTC</ModDir>
   </PropertyGroup>
 
-  <PropertyGroup>
-    <SPT_DIR>C:\Games\SPT-4.0\SPT</SPT_DIR>
-  </PropertyGroup>
-
-  <!-- Copy bundles.json to output for packaging convenience -->
+  <!-- SPT 4.1 publishes its server libraries as SPTushonka.* (assemblies and namespaces are still SPTarkov.*). -->
   <ItemGroup>
-    <None Include="..\..\bundles.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
+    <PackageReference Include="SPTushonka.Server.Core" Version="4.1.6" ExcludeAssets="runtime" />
+    <PackageReference Include="SPTushonka.DI" Version="4.1.6" ExcludeAssets="runtime" />
+    <PackageReference Include="SPTushonka.Common" Version="4.1.6" ExcludeAssets="runtime" />
   </ItemGroup>
 
-  <!-- Copy config folder into Release output so the mod package includes configuration files -->
-  <ItemGroup Condition="'$(Configuration)' == 'Release'">
-    <None Include="..\..\config\**\*.*">
-      <Link>config\%(RecursiveDir)%(Filename)%(Extension)</Link>
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <TargetPath>config\%(RecursiveDir)%(Filename)%(Extension)</TargetPath>
-    </None>
-    <None Include="..\..\bundles\**\*.*">
-      <Link>bundles\%(RecursiveDir)%(Filename)%(Extension)</Link>
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <TargetPath>bundles\%(RecursiveDir)%(Filename)%(Extension)</TargetPath>
-    </None>
+  <ItemGroup>
+    <ModConfigFiles Include="$(RepoRoot)/config/**/*" />
+    <ModBundleFiles Include="$(RepoRoot)/bundles/**/*" />
+    <ModAssetFiles Include="$(RepoRoot)/files/**/*" />
+    <ModRootFiles Include="$(RepoRoot)/bundles.json;$(RepoRoot)/LICENSE" />
+    <QeFiles Include="$(RepoRoot)/config/quests_extended/*.json" />
   </ItemGroup>
 
-  <!-- SPT 4.0 server references via MSBuild property SPT_DIR; set at build time:
-       dotnet build -p:SPT_DIR="D:\SPT\4.0\SPT" -->
-  <ItemGroup Condition="'$(SPT_DIR)' != ''">
-    <Reference Include="SPTarkov.Server.Core">
-      <HintPath>$(SPT_DIR)\SPTarkov.Server.Core.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="SPTarkov.DI">
-      <HintPath>$(SPT_DIR)\SPTarkov.DI.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="SPTarkov.Common">
-      <HintPath>$(SPT_DIR)\SPTarkov.Common.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="SPT.Server">
-      <HintPath>$(SPT_DIR)\SPT.Server.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="SemanticVersioning">
-      <HintPath>$(SPT_DIR)\SemanticVersioning.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-  </ItemGroup>
-
-  <!-- Require SPT_DIR to be set; we always build against SPT -->
-  <Target Name="EnsureSptDirProvided" BeforeTargets="Build">
-    <Error Condition="'$(SPT_DIR)' == ''" Text="SPT_DIR must be set (path to SPT server DLLs) to build this project." />
+  <!-- Cross-platform packaging: dist/zip/SPT/user/mods/TTC (+ QuestsExtended quest files under BepInEx) -->
+  <Target Name="BuildDist" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <RemoveDir Directories="$(DistDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModDir)" />
+    <Copy SourceFiles="@(ModRootFiles)" DestinationFolder="$(ModDir)" />
+    <Copy SourceFiles="@(ModConfigFiles)" DestinationFolder="$(ModDir)/config/%(RecursiveDir)" />
+    <Copy SourceFiles="@(ModBundleFiles)" DestinationFolder="$(ModDir)/bundles/%(RecursiveDir)" />
+    <Copy SourceFiles="@(ModAssetFiles)" DestinationFolder="$(ModDir)/files/%(RecursiveDir)" />
+    <Copy SourceFiles="@(QeFiles)" DestinationFolder="$(ZipDir)/BepInEx/plugins/QuestsExtended/Quests" />
+    <ZipDirectory SourceDirectory="$(ZipDir)" DestinationFile="$(DistDir)/TTC-$(Version)-SPT-4.1.6.zip" Overwrite="true" />
   </Target>
 
-  <!-- Deploy mod to SPT after build -->
+  <!-- Optional: deploy straight into a local SPT install when SPT_DIR is set (dotnet build -p:SPT_DIR="C:\SPT\SPT") -->
   <PropertyGroup>
     <ModDeployDir>$(SPT_DIR)\user\mods\TTC</ModDeployDir>
-  </PropertyGroup>
-
-  <Target Name="DeployMod" AfterTargets="Build" Condition="Exists('$(ModDeployDir)')">
-    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModDeployDir)" SkipUnchangedFiles="true" />
-    <Message Importance="high" Text="[TTC] Deployed DLL to $(ModDeployDir)" />
-  </Target>
-
-  <Target Name="DeployModAssets" AfterTargets="Build" Condition="Exists('$(ModDeployDir)')">
-    <ItemGroup>
-      <ConfigFiles Include="..\..\config\**\*.*" />
-      <BundleFiles Include="..\..\bundles\**\*.*" />
-      <BundlesJson Include="..\..\bundles.json" />
-    </ItemGroup>
-    <Copy SourceFiles="@(ConfigFiles)" DestinationFiles="@(ConfigFiles->'$(ModDeployDir)\config\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
-    <Copy SourceFiles="@(BundleFiles)" DestinationFiles="@(BundleFiles->'$(ModDeployDir)\bundles\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
-    <Copy SourceFiles="@(BundlesJson)" DestinationFolder="$(ModDeployDir)" SkipUnchangedFiles="true" />
-    <ItemGroup>
-      <TraderFiles Include="..\..\files\**\*.*" />
-    </ItemGroup>
-    <Copy SourceFiles="@(TraderFiles)" DestinationFiles="@(TraderFiles->'$(ModDeployDir)\files\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
-  </Target>
-
-  <!-- Deploy QuestsExtended quest definitions to BepInEx plugins folder -->
-  <PropertyGroup>
     <QeDeployDir>$(SPT_DIR)\..\BepInEx\plugins\QuestsExtended\Quests</QeDeployDir>
   </PropertyGroup>
-  <Target Name="DeployQuestsExtended" AfterTargets="Build" Condition="Exists('$(QeDeployDir)')">
-    <ItemGroup>
-      <QeFiles Include="..\..\config\quests_extended\*.json" />
-    </ItemGroup>
+
+  <Target Name="DeployMod" AfterTargets="Build" Condition="'$(SPT_DIR)' != '' And Exists('$(ModDeployDir)')">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModDeployDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(ModRootFiles)" DestinationFolder="$(ModDeployDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(ModConfigFiles)" DestinationFolder="$(ModDeployDir)\config\%(RecursiveDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(ModBundleFiles)" DestinationFolder="$(ModDeployDir)\bundles\%(RecursiveDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(ModAssetFiles)" DestinationFolder="$(ModDeployDir)\files\%(RecursiveDir)" SkipUnchangedFiles="true" />
+    <Message Importance="high" Text="[TTC] Deployed mod to $(ModDeployDir)" />
+  </Target>
+
+  <Target Name="DeployQuestsExtended" AfterTargets="Build" Condition="'$(SPT_DIR)' != '' And Exists('$(QeDeployDir)')">
     <Copy SourceFiles="@(QeFiles)" DestinationFolder="$(QeDeployDir)" SkipUnchangedFiles="true" />
     <Message Importance="high" Text="[TTC] Deployed QuestsExtended files to $(QeDeployDir)" />
   </Target>
