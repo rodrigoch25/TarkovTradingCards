@@ -12,7 +12,7 @@ using SPT.Common.Http;
 
 namespace TTC
 {
-    [BepInPlugin("com.ttc.client", "TTC", "3.0.5")]
+    [BepInPlugin("com.ttc.client", "TTC", "3.1.0")]
     [BepInDependency("com.cshazey.questsextended", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
