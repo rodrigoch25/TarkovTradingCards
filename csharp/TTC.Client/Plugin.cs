@@ -139,6 +139,21 @@ namespace TTC
     /// </summary>
     public static class TransactionPersistPatch
     {
+        private const BindingFlags AnyInstance = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+
+        /// <summary>Reads a field or property by name, walking up base classes.</summary>
+        private static object GetMember(object obj, string name)
+        {
+            for (var t = obj.GetType(); t != null; t = t.BaseType)
+            {
+                var prop = t.GetProperty(name, AnyInstance | BindingFlags.DeclaredOnly);
+                if (prop != null && prop.GetIndexParameters().Length == 0) return prop.GetValue(obj, null);
+                var field = t.GetField(name, AnyInstance | BindingFlags.DeclaredOnly);
+                if (field != null) return field.GetValue(obj);
+            }
+            return null;
+        }
+
         public static void Postfix()
         {
             try
@@ -155,20 +170,32 @@ namespace TTC
                     BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
                 if (abstractCtrlField == null) return;
 
-                var abstractCtrl = abstractCtrlField.GetValue(controller) as AbstractQuestControllerClass;
+                // The quest controller's class name is obfuscated and changes between EFT builds
+                // (it was AbstractQuestControllerClass), so walk it by member names instead.
+                var abstractCtrl = abstractCtrlField.GetValue(controller);
                 if (abstractCtrl == null) return;
+
+                var quests = GetMember(abstractCtrl, "Quests") as System.Collections.IEnumerable;
+                if (quests == null) return;
 
                 // Collect current values for transaction conditions
                 var updates = new Dictionary<string, int>();
-                foreach (var quest in abstractCtrl.Quests)
+                foreach (var quest in quests)
                 {
                     if (quest == null) continue;
-                    foreach (var kvp in quest.ProgressCheckers)
+                    var checkers = GetMember(quest, "ProgressCheckers") as System.Collections.IEnumerable;
+                    if (checkers == null) continue;
+                    foreach (var kvp in checkers)
                     {
-                        var condId = kvp.Key.id.ToString();
-                        if (!Plugin.TransactionConditionIds.Contains(condId)) continue;
+                        if (kvp == null) continue;
+                        var condition = GetMember(kvp, "Key");
+                        var checker = GetMember(kvp, "Value");
+                        var condId = condition == null ? null : GetMember(condition, "id")?.ToString();
+                        if (condId == null || !Plugin.TransactionConditionIds.Contains(condId)) continue;
 
-                        var currentValue = (int)kvp.Value.CurrentValue;
+                        var raw = checker == null ? null : GetMember(checker, "CurrentValue");
+                        if (raw == null) continue;
+                        var currentValue = (int)Convert.ToDouble(raw);
                         if (currentValue > 0)
                             updates[condId] = currentValue;
                     }
