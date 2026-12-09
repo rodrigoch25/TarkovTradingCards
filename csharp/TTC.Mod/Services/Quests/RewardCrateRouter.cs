@@ -38,7 +38,10 @@ public sealed class RewardCrateRouter(
 			ProcessOutput(jsonUtil, sessionId, output, requestData, registry, profileHelper, inventoryHelper, mailSend, databaseService, randomRewardService, logger)
 	),
 	new RouteAction<EmptyRequestData>(
-		"/client/game/profile/list",
+		// SPT 4.1 streams /client/game/profile/list, so hooking it here would replace the profile
+		// response with an empty string ("UNHANDLED RESPONSE" on game start). profile/select
+		// still returns a plain string and runs right after the profile loads.
+		"/client/game/profile/select",
 		(url, requestData, sessionId, output, ct) =>
 		{
 			// Pre-fill crate cache when profile loads (before any sell action)
