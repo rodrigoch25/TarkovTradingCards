@@ -6,6 +6,13 @@
     <LangVersion>latest</LangVersion>
     <!-- Point at your SPT 4.1.6 game folder: dotnet build -c Release -p:GameRoot="D:\SPT" -->
     <GameRoot Condition="'$(GameRoot)' == ''">C:\Games\SPT</GameRoot>
+    <!-- Or keep every reference DLL in one flat folder: -p:ReferencesDir="D:\SPT_Development\References" -->
+    <BepCoreDir>$(GameRoot)\BepInEx\core</BepCoreDir>
+    <ManagedDir>$(GameRoot)\EscapeFromTarkov_Data\Managed</ManagedDir>
+    <SptPluginDir>$(GameRoot)\BepInEx\plugins\spt</SptPluginDir>
+    <BepCoreDir Condition="'$(ReferencesDir)' != ''">$(ReferencesDir)</BepCoreDir>
+    <ManagedDir Condition="'$(ReferencesDir)' != ''">$(ReferencesDir)</ManagedDir>
+    <SptPluginDir Condition="'$(ReferencesDir)' != ''">$(ReferencesDir)</SptPluginDir>
   </PropertyGroup>
 
   <!-- Lets the plain .NET SDK build net471 without a Visual Studio targeting pack. -->
@@ -15,43 +22,43 @@
 
   <ItemGroup>
     <Reference Include="0Harmony">
-      <HintPath>$(GameRoot)\BepInEx\core\0Harmony.dll</HintPath>
+      <HintPath>$(BepCoreDir)\0Harmony.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="BepInEx">
-      <HintPath>$(GameRoot)\BepInEx\core\BepInEx.dll</HintPath>
+      <HintPath>$(BepCoreDir)\BepInEx.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Assembly-CSharp">
-      <HintPath>$(GameRoot)\EscapeFromTarkov_Data\Managed\Assembly-CSharp.dll</HintPath>
+      <HintPath>$(ManagedDir)\Assembly-CSharp.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Comfort">
-      <HintPath>$(GameRoot)\EscapeFromTarkov_Data\Managed\Comfort.dll</HintPath>
+      <HintPath>$(ManagedDir)\Comfort.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Comfort.Unity">
-      <HintPath>$(GameRoot)\EscapeFromTarkov_Data\Managed\Comfort.Unity.dll</HintPath>
+      <HintPath>$(ManagedDir)\Comfort.Unity.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine">
-      <HintPath>$(GameRoot)\EscapeFromTarkov_Data\Managed\UnityEngine.dll</HintPath>
+      <HintPath>$(ManagedDir)\UnityEngine.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine.CoreModule">
-      <HintPath>$(GameRoot)\EscapeFromTarkov_Data\Managed\UnityEngine.CoreModule.dll</HintPath>
+      <HintPath>$(ManagedDir)\UnityEngine.CoreModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="ItemComponent.Types">
-      <HintPath>$(GameRoot)\EscapeFromTarkov_Data\Managed\ItemComponent.Types.dll</HintPath>
+      <HintPath>$(ManagedDir)\ItemComponent.Types.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Spt.Common">
-      <HintPath>$(GameRoot)\BepInEx\plugins\spt\SPT-Common.dll</HintPath>
+      <HintPath>$(SptPluginDir)\SPT-Common.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="SPT.Reflection">
-      <HintPath>$(GameRoot)\BepInEx\plugins\spt\SPT-Reflection.dll</HintPath>
+      <HintPath>$(SptPluginDir)\SPT-Reflection.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>
