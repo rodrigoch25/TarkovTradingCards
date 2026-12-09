@@ -175,6 +175,8 @@ public sealed class QuestFactory
 		var quest = BuildShell(questId, def.Seed, traderId, def.Location ?? "any");
 
 		// --- AvailableForStart: prerequisite quest ---
+		// SPT 4.1 serializes ListOrT as an array whenever List is set; single targets must be
+		// strings for the client (e.g. "Quest" targets), so only set Item for those.
 		if (def.PrerequisiteSeed != null)
 		{
 			var prevQuestId = QuestIds.QuestId(def.PrerequisiteSeed);
@@ -184,7 +186,7 @@ public sealed class QuestFactory
 				ConditionType = "Quest",
 				Type = "Quest",
 				Status = new HashSet<QuestStatusEnum> { QuestStatusEnum.Success },
-				Target = new ListOrT<string>(new List<string> { prevQuestId }, prevQuestId),
+				Target = new ListOrT<string>(null, prevQuestId),
 				DynamicLocale = true
 			});
 		}
@@ -237,7 +239,7 @@ public sealed class QuestFactory
 					{
 						Id = new MongoId(QuestIds.ConditionId(def.Seed, condIdx + 100)),
 						ConditionType = "HealthEffect",
-						Target = new ListOrT<string>(new List<string>(), ""),
+						Target = new ListOrT<string>(null, ""),
 						BodyPartsWithEffects = new List<EnemyHealthEffect>
 						{
 							new EnemyHealthEffect
@@ -268,7 +270,7 @@ public sealed class QuestFactory
 					CompleteInSeconds = obj.HealthEffectDuration ?? 0,
 					IsNecessary = true,
 					DynamicLocale = false,
-					Target = new ListOrT<string>(new List<string>(), ""),
+					Target = new ListOrT<string>(null, ""),
 					Counter = new QuestConditionCounter
 					{
 						Id = QuestIds.ConditionId(def.Seed, condIdx + 200),
@@ -287,7 +289,7 @@ public sealed class QuestFactory
 					Value = obj.HideoutAreaLevel ?? 1,
 					IsNecessary = true,
 					DynamicLocale = false,
-					Target = new ListOrT<string>(new List<string>(), ""),
+					Target = new ListOrT<string>(null, ""),
 					AreaType = (SPTarkov.Server.Core.Models.Enums.Hideout.HideoutAreas)obj.HideoutAreaType.Value,
 					CompareMethod = ">="
 				});
@@ -320,7 +322,7 @@ public sealed class QuestFactory
 					Value = obj.TraderLoyaltyLevel ?? 1,
 					IsNecessary = true,
 					DynamicLocale = false,
-					Target = new ListOrT<string>(new List<string> { obj.TraderLoyaltyId }, obj.TraderLoyaltyId),
+					Target = new ListOrT<string>(null, obj.TraderLoyaltyId),
 					CompareMethod = ">="
 				});
 			}
@@ -335,7 +337,7 @@ public sealed class QuestFactory
 					Value = obj.Value,
 					IsNecessary = true,
 					DynamicLocale = false,
-					Target = new ListOrT<string>(new List<string>(), ""),
+					Target = new ListOrT<string>(null, ""),
 					Counter = new QuestConditionCounter
 					{
 						Id = QuestIds.ConditionId(def.Seed, condIdx + 200),
@@ -345,7 +347,7 @@ public sealed class QuestFactory
 							{
 								Id = new MongoId(QuestIds.ConditionId(def.Seed, condIdx + 100)),
 								ConditionType = "VisitPlace",
-								Target = new ListOrT<string>(new List<string> { obj.VisitZoneId }, obj.VisitZoneId),
+								Target = new ListOrT<string>(null, obj.VisitZoneId),
 							}
 						}
 					}
@@ -360,7 +362,7 @@ public sealed class QuestFactory
 					{
 						Id = new MongoId(QuestIds.ConditionId(def.Seed, condIdx + 100)),
 						ConditionType = "ExitStatus",
-						Target = new ListOrT<string>(new List<string>(), ""),
+						Target = new ListOrT<string>(null, ""),
 						Status = new List<string> { "Survived", "Runner", "Transit" }
 					},
 					new QuestConditionCounterCondition
@@ -379,7 +381,7 @@ public sealed class QuestFactory
 					Value = obj.Value,
 					IsNecessary = true,
 					DynamicLocale = false,
-					Target = new ListOrT<string>(new List<string>(), ""),
+					Target = new ListOrT<string>(null, ""),
 					Counter = new QuestConditionCounter
 					{
 						Id = QuestIds.ConditionId(def.Seed, condIdx + 200),
@@ -396,14 +398,14 @@ public sealed class QuestFactory
 					{
 						Id = new MongoId(QuestIds.ConditionId(def.Seed, condIdx + 100)),
 						ConditionType = "ExitName",
-						Target = new ListOrT<string>(new List<string>(), ""),
+						Target = new ListOrT<string>(null, ""),
 						ExitName = obj.ExitNameId
 					},
 					new QuestConditionCounterCondition
 					{
 						Id = new MongoId(QuestIds.ConditionId(def.Seed, condIdx + 110)),
 						ConditionType = "ExitStatus",
-						Target = new ListOrT<string>(new List<string>(), ""),
+						Target = new ListOrT<string>(null, ""),
 						Status = new List<string> { "Survived", "Runner", "Transit" }
 					}
 				};
@@ -426,7 +428,7 @@ public sealed class QuestFactory
 					Value = obj.Value,
 					IsNecessary = true,
 					DynamicLocale = false,
-					Target = new ListOrT<string>(new List<string>(), ""),
+					Target = new ListOrT<string>(null, ""),
 					Counter = new QuestConditionCounter
 					{
 						Id = QuestIds.ConditionId(def.Seed, condIdx + 200),
@@ -443,7 +445,7 @@ public sealed class QuestFactory
 				{
 					Id = new MongoId(QuestIds.ConditionId(def.Seed, condIdx + 100)),
 					ConditionType = "Kills",
-					Target = new ListOrT<string>(new List<string> { obj.KillTarget }, obj.KillTarget),
+					Target = new ListOrT<string>(null, obj.KillTarget),
 					Distance = new CounterConditionDistance
 					{
 						CompareMethod = obj.KillDistanceCompare ?? ">=",
@@ -497,7 +499,7 @@ public sealed class QuestFactory
 						{
 							Id = new MongoId(QuestIds.ConditionId(def.Seed, condIdx + 160 + equipIdx)),
 							ConditionType = "Equipment",
-							Target = new ListOrT<string>(new List<string>(), ""),
+							Target = new ListOrT<string>(null, ""),
 							EquipmentInclusive = equipGroup.Select(l => l.ToList()).ToList()
 						});
 						equipIdx++;
@@ -513,7 +515,7 @@ public sealed class QuestFactory
 					IsNecessary = true,
 					DynamicLocale = false,
 					OneSessionOnly = obj.OneSessionOnly ? true : null,
-					Target = new ListOrT<string>(new List<string>(), ""),
+					Target = new ListOrT<string>(null, ""),
 					Counter = new QuestConditionCounter
 					{
 						Id = QuestIds.ConditionId(def.Seed, condIdx + 200),
@@ -532,7 +534,7 @@ public sealed class QuestFactory
 					Value = obj.Value,
 					IsNecessary = true,
 					DynamicLocale = false,
-					Target = new ListOrT<string>(new List<string>(), ""),
+					Target = new ListOrT<string>(null, ""),
 					Counter = new QuestConditionCounter
 					{
 						Id = QuestIds.ConditionId(def.Seed, condIdx + 200),
@@ -542,7 +544,7 @@ public sealed class QuestFactory
 							{
 								Id = new MongoId(QuestIds.ConditionId(def.Seed, condIdx + 100)),
 								ConditionType = "Kills",
-								Target = new ListOrT<string>(new List<string> { "Savage" }, "Savage"),
+								Target = new ListOrT<string>(null, "Savage"),
 								Distance = new CounterConditionDistance
 								{
 									CompareMethod = ">=",
