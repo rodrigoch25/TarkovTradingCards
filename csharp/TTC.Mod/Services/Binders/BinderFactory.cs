@@ -2,8 +2,6 @@ using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Spt.Mod;
-using SPTarkov.Server.Core.Services;
-using SPTarkov.Server.Core.Services.Mod;
 using TTC.Mod.Services.Common;
 
 namespace TTC.Mod.Services.Binders;
@@ -51,6 +49,7 @@ public sealed class BinderFactory
                 var details = new NewItemFromCloneDetails
                 {
                     NewId = b.id,
+                    NewItemName = $"TTC_{b.id}",
                     ItemTplToClone = _state.BinderBase.clone_item,
                     ParentId = _state.BinderBase.item_parent,
                     Locales = locales,
@@ -143,6 +142,7 @@ public sealed class BinderFactory
         var details = new NewItemFromCloneDetails
         {
             NewId = mega.id,
+            NewItemName = $"TTC_{mega.id}",
             ItemTplToClone = _state.BinderBase.clone_item,
             ParentId = _state.BinderBase.item_parent,
             Locales = locales,

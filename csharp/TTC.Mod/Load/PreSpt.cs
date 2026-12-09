@@ -5,7 +5,7 @@ using TTC.Mod.Services.Common;
 
 namespace TTC.Mod.Load;
 
-[Injectable(TypePriority = OnLoadOrder.PreSptModLoader + 10)]
+[Injectable(TypePriority = OnLoadOrder.Preload + 10)]
 public sealed class PreSpt : IOnLoad
 {
 	private readonly ISptLogger<PreSpt> _logger;
@@ -19,7 +19,7 @@ public sealed class PreSpt : IOnLoad
 		_state = state;
 	}
 
-	public Task OnLoad()
+	public Task OnLoadAsync(CancellationToken cancellationToken)
 	{
 		var verbose = _state.Config.debug || _state.Config.verbose_logs;
 		if (verbose) _logger.Info("[TTC][Init] Loading configuration...");

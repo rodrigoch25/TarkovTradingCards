@@ -1,8 +1,6 @@
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Spt.Mod;
-using SPTarkov.Server.Core.Services;
-using SPTarkov.Server.Core.Services.Mod;
 using TTC.Mod.Services.Common;
 
 namespace TTC.Mod.Services.Cards;
@@ -55,6 +53,7 @@ public sealed class CardItemFactory
                 var details = new NewItemFromCloneDetails
                 {
                     NewId = card.id,
+                    NewItemName = $"TTC_{card.id}",
                     ItemTplToClone = _state.CardBase.clone_item,
                     ParentId = _state.CardBase.item_parent,
                     Locales = locales,

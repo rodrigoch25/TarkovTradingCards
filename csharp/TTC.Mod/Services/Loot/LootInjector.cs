@@ -1,5 +1,4 @@
 using SPTarkov.DI.Annotations;
-using SPTarkov.Server.Core.Services;
 using TTC.Mod.Services.Common;
 
 namespace TTC.Mod.Services.Loot;

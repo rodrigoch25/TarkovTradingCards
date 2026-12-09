@@ -2,9 +2,6 @@ using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Spt.Mod;
-using SPTarkov.Server.Core.Models.Spt.Server;
-using SPTarkov.Server.Core.Services;
-using SPTarkov.Server.Core.Services.Mod;
 using TTC.Mod.Models;
 using TTC.Mod.Services.Common;
 using TTC.Mod.Services.Quests;
@@ -108,6 +105,7 @@ public sealed class RewardCrateFactory
 			var details = new NewItemFromCloneDetails
 			{
 				NewId = crateTemplateId,
+				NewItemName = $"TTC_{crateTemplateId}",
 				ItemTplToClone = containerBase.clone_item,
 				ParentId = containerBase.item_parent,
 				Locales = locales,

@@ -21,6 +21,23 @@ namespace TTC
         internal static HashSet<string> TransactionConditionIds;
         internal static Assembly QeAssembly;
 
+        private static MethodInfo FindMethodByName(Assembly asm, string name)
+        {
+            Type[] types;
+            try { types = asm.GetTypes(); }
+            catch (ReflectionTypeLoadException e) { types = e.Types.Where(t => t != null).ToArray(); }
+            foreach (var t in types)
+            {
+                try
+                {
+                    var m = t.GetMethod(name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly);
+                    if (m != null) return m;
+                }
+                catch (AmbiguousMatchException) { }
+            }
+            return null;
+        }
+
         private void Awake()
         {
             Log = Logger;
@@ -38,9 +55,13 @@ namespace TTC
                 }
 
                 var harmony = new Harmony("com.ttc.client");
-                var targetMethod = AccessTools.Method(typeof(Class308), "StartCultistsProduction");
+                // Obfuscated class names (e.g. Class308) change between EFT builds, so locate
+                // StartCultistsProduction by name instead of hard-referencing the class.
+                var targetMethod = FindMethodByName(typeof(EAreaType).Assembly, "StartCultistsProduction");
                 if (targetMethod != null)
                     harmony.Patch(targetMethod, postfix: new HarmonyMethod(typeof(CultistSacrificePatch), "Postfix"));
+                else
+                    Logger.LogWarning("[TTC] StartCultistsProduction not found; cultist circle quest tracking disabled");
 
                 // Load transaction condition IDs
                 TransactionConditionIds = LoadTransactionConditionIds();

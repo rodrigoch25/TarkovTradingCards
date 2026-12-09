@@ -62,7 +62,7 @@ public static class ScavLifeThemeDefinitions
 	internal static List<List<string>> SmallMagazines { get; private set; } = new();
 
 	/// <summary>Must be called before GetAll() to populate small magazine list from DB.</summary>
-	public static void InitSmallMagazines(SPTarkov.Server.Core.Services.DatabaseService db)
+	public static void InitSmallMagazines(DatabaseService db)
 	{
 		var items = db.GetItems();
 		var mags = new List<string>();

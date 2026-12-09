@@ -181,5 +181,11 @@
      to complete quests first. Quests still exist but are not required
      to unlock barters. When false (default), barters unlock only after
      completing the corresponding quest. Ignored if enable_quests is false. */
-  "unlock_all_barters": false
+  "unlock_all_barters": false,
+
+  /* When true, quests you have already completed for Kolya are left out of
+     his Tasks list. TTC has ~340 quests and the trader screen lags when it
+     has to build all of the finished ones. Progress is not affected; set to
+     false to see completed quests again. */
+  "hide_completed_quests": true
 }

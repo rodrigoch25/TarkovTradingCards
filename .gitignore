@@ -21,3 +21,4 @@ package-lock.json
 *.tmp
 .vscode/tasks.json
 .tmp_reflect.txt
+dist/

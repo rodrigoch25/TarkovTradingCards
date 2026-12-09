@@ -1,3 +1,4 @@
+using SPTarkov.Server.Core.Models.Eft.Common;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using SPTarkov.DI.Annotations;
@@ -8,8 +9,6 @@ using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Eft.ItemEvent;
 using SPTarkov.Server.Core.Models.Enums;
 using SPTarkov.Server.Core.Models.Utils;
-using SPTarkov.Server.Core.Models.Spt.Server;
-using SPTarkov.Server.Core.Services;
 using SPTarkov.Server.Core.Utils;
 using SPTarkov.Server.Core.Models.Eft.Quests;
 using TTC.Mod.Models;
@@ -35,12 +34,12 @@ public sealed class RewardCrateRouter(
 ) : StaticRouter(jsonUtil, [
 	new RouteAction<ItemEventRouterRequest>(
 		"/client/game/profile/items/moving",
-		(url, requestData, sessionId, output) =>
-			ProcessOutput(sessionId, output, requestData, registry, profileHelper, inventoryHelper, mailSend, databaseService, randomRewardService, logger)
+		(url, requestData, sessionId, output, ct) =>
+			ProcessOutput(jsonUtil, sessionId, output, requestData, registry, profileHelper, inventoryHelper, mailSend, databaseService, randomRewardService, logger)
 	),
-	new RouteAction<object>(
+	new RouteAction<EmptyRequestData>(
 		"/client/game/profile/list",
-		(url, requestData, sessionId, output) =>
+		(url, requestData, sessionId, output, ct) =>
 		{
 			// Pre-fill crate cache when profile loads (before any sell action)
 			RefreshCrateCache(profileHelper, sessionId, registry);
@@ -51,11 +50,24 @@ public sealed class RewardCrateRouter(
 {
 	private static readonly string IntroQuestId = QuestIds.QuestId("ttc_quest_introduction");
 
+	/// <summary>
+	/// SPT 4.1 delivers item-event actions as raw JSON. Deserialize one only when its Action (and trade type) match.
+	/// </summary>
+	private static T? ParseAction<T>(JsonUtil jsonUtil, JsonElement action, string actionName, string? tradeType = null) where T : class
+	{
+		if (action.ValueKind != JsonValueKind.Object) return null;
+		if (!action.TryGetProperty("Action", out var a) || a.ValueKind != JsonValueKind.String || a.GetString() != actionName) return null;
+		if (tradeType != null && (!action.TryGetProperty("type", out var t) || t.ValueKind != JsonValueKind.String || t.GetString() != tradeType)) return null;
+		try { return jsonUtil.Deserialize<T>(action.GetRawText()); }
+		catch { return null; }
+	}
+
 	// Cache of crate item IDs in player inventory → their template IDs
 	// Updated before each request processing so we can identify sold crates
 	private static readonly Dictionary<string, string> _crateInventoryCache = new();
 
 	private static ValueTask<string> ProcessOutput(
+		JsonUtil jsonUtil,
 		MongoId sessionId, string? output,
 		ItemEventRouterRequest? requestData,
 		RewardCrateRegistry registry,
@@ -72,7 +84,7 @@ public sealed class RewardCrateRouter(
 		try
 		{
 			// Check for intro quest completion → send 5 random cards via mail
-			CheckIntroQuestCompletion(requestData, sessionId, registry, mailSend, randomRewardService, logger);
+			CheckIntroQuestCompletion(jsonUtil, requestData, sessionId, registry, mailSend, randomRewardService, logger);
 
 			// Quick check: if no crates are registered, skip entirely
 			if (!registry.HasAnyCrates)
@@ -126,7 +138,7 @@ public sealed class RewardCrateRouter(
 			{
 				foreach (var action in requestData.Data)
 				{
-					if (action is SPTarkov.Server.Core.Models.Eft.Trade.ProcessSellTradeRequestData sellReq)
+					if (ParseAction<SPTarkov.Server.Core.Models.Eft.Trade.ProcessSellTradeRequestData>(jsonUtil, action, "TradingConfirm", "sell_to_trader") is { } sellReq)
 					{
 						bool hasCrate = false;
 						foreach (var soldItem in sellReq.Items)
@@ -430,6 +442,7 @@ public sealed class RewardCrateRouter(
 	/// for the TTC introduction quest. If so, send 5 random cards via mail as a welcome booster.
 	/// </summary>
 	private static void CheckIntroQuestCompletion(
+		JsonUtil jsonUtil,
 		ItemEventRouterRequest? requestData,
 		MongoId sessionId,
 		RewardCrateRegistry registry,
@@ -441,7 +454,7 @@ public sealed class RewardCrateRouter(
 
 		foreach (var action in requestData.Data)
 		{
-			if (action is not CompleteQuestRequestData completeReq) continue;
+			if (ParseAction<CompleteQuestRequestData>(jsonUtil, action, "QuestComplete") is not { } completeReq) continue;
 			if (completeReq.QuestId.ToString() != IntroQuestId) continue;
 
 			// Intro quest completed! Send 5 random cards + 1 empty booster via mail
