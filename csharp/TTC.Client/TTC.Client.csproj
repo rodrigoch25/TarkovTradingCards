@@ -4,43 +4,59 @@
     <AssemblyName>TTC</AssemblyName>
     <Version>3.1.0</Version>
     <LangVersion>latest</LangVersion>
-    <GameRoot>C:\Games\SPT-4.0</GameRoot>
+    <!-- Point at your SPT 4.1.6 game folder: dotnet build -c Release -p:GameRoot="D:\SPT" -->
+    <GameRoot Condition="'$(GameRoot)' == ''">C:\Games\SPT</GameRoot>
   </PropertyGroup>
+
+  <!-- Lets the plain .NET SDK build net471 without a Visual Studio targeting pack. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
 
   <ItemGroup>
     <Reference Include="0Harmony">
       <HintPath>$(GameRoot)\BepInEx\core\0Harmony.dll</HintPath>
+      <Private>false</Private>
     </Reference>
     <Reference Include="BepInEx">
       <HintPath>$(GameRoot)\BepInEx\core\BepInEx.dll</HintPath>
+      <Private>false</Private>
     </Reference>
     <Reference Include="Assembly-CSharp">
       <HintPath>$(GameRoot)\EscapeFromTarkov_Data\Managed\Assembly-CSharp.dll</HintPath>
+      <Private>false</Private>
     </Reference>
     <Reference Include="Comfort">
       <HintPath>$(GameRoot)\EscapeFromTarkov_Data\Managed\Comfort.dll</HintPath>
+      <Private>false</Private>
     </Reference>
     <Reference Include="Comfort.Unity">
       <HintPath>$(GameRoot)\EscapeFromTarkov_Data\Managed\Comfort.Unity.dll</HintPath>
+      <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine">
       <HintPath>$(GameRoot)\EscapeFromTarkov_Data\Managed\UnityEngine.dll</HintPath>
+      <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine.CoreModule">
       <HintPath>$(GameRoot)\EscapeFromTarkov_Data\Managed\UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
     </Reference>
     <Reference Include="ItemComponent.Types">
       <HintPath>$(GameRoot)\EscapeFromTarkov_Data\Managed\ItemComponent.Types.dll</HintPath>
+      <Private>false</Private>
     </Reference>
     <Reference Include="Spt.Common">
       <HintPath>$(GameRoot)\BepInEx\plugins\spt\SPT-Common.dll</HintPath>
+      <Private>false</Private>
     </Reference>
     <Reference Include="SPT.Reflection">
       <HintPath>$(GameRoot)\BepInEx\plugins\spt\SPT-Reflection.dll</HintPath>
+      <Private>false</Private>
     </Reference>
   </ItemGroup>
 
-  <Target Name="CopyToPlugins" AfterTargets="Build">
+  <Target Name="CopyToPlugins" AfterTargets="Build" Condition="Exists('$(GameRoot)\BepInEx\plugins')">
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GameRoot)\BepInEx\plugins\" />
   </Target>
 </Project>
