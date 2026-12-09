@@ -8,7 +8,7 @@ using TTC.Mod.Services.Common;
 
 namespace TTC.Mod.Services.Ragfair;
 
-[Injectable]
+[Injectable(InjectionType.Singleton)]
 /// <summary>
 /// Adjusts Ragfair configuration to ensure TTC cards behave as intended (e.g., not blacklisted dynamically)
 /// and Kolya's offers appear on the flea market.

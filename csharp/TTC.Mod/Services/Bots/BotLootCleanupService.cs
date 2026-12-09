@@ -6,7 +6,7 @@ using TTC.Mod.Services.Common;
 
 namespace TTC.Mod.Services.Bots;
 
-[Injectable]
+[Injectable(InjectionType.Singleton)]
 /// <summary>
 /// Manages TTC card presence in bot loot pools:
 /// - Blacklists cards from PMC bots via PmcConfig.GlobalLootBlacklist

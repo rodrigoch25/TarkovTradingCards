@@ -4,7 +4,7 @@ using TTC.Mod.Services.Common;
 
 namespace TTC.Mod.Services.Quests;
 
-[Injectable]
+[Injectable(InjectionType.Singleton)]
 /// <summary>
 /// Registers generated quests into the SPT database via CustomQuestService.
 /// </summary>

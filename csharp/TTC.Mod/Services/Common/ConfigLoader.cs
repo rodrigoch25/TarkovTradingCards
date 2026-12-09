@@ -6,7 +6,7 @@ using SPTarkov.DI.Annotations;
 
 namespace TTC.Mod.Services.Common;
 
-[Injectable]
+[Injectable(InjectionType.Singleton)]
 public sealed class ConfigLoader
 {
     private readonly JsonSerializerOptions _opts = new()

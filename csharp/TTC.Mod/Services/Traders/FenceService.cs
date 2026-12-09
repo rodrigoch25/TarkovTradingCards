@@ -6,7 +6,7 @@ using TTC.Mod.Services.Common;
 
 namespace TTC.Mod.Services.Traders;
 
-[Injectable]
+[Injectable(InjectionType.Singleton)]
 /// <summary>
 /// Cleans Fence assort of TTC items and ensures TTC card ids are blacklisted in the Fence trader config.
 /// </summary>

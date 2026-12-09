@@ -14,7 +14,7 @@ using TTC.Mod.Services.Common;
 
 namespace TTC.Mod.Services.Quests;
 
-[Injectable]
+[Injectable(InjectionType.Singleton)]
 /// <summary>
 /// Generates random reward items for special crate rewards (scav case results, cultist circle results).
 /// </summary>

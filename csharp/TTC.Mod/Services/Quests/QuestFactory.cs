@@ -12,7 +12,7 @@ using TTC.Mod.Services.Common;
 
 namespace TTC.Mod.Services.Quests;
 
-[Injectable]
+[Injectable(InjectionType.Singleton)]
 /// <summary>
 /// Builds TTC quest definitions for registration via CustomQuestService.
 /// </summary>

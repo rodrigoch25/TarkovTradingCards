@@ -16,7 +16,7 @@ using TTC.Mod.Services.Common;
 
 namespace TTC.Mod.Load;
 
-[Injectable(TypePriority = OnLoadOrder.Preload + 50)]
+[Injectable(InjectionType.Singleton, TypePriority = OnLoadOrder.Preload + 50)]
 /// <summary>
 /// Main orchestrator that wires TTC items, trader offers, ragfair behavior, and loot injection after DB load.
 /// </summary>
@@ -46,7 +46,9 @@ public sealed class PostDb : IOnLoad
 	private readonly RagfairOfferGenerator _ragfairOfferGenerator;
 	private readonly QuestFactory _questFactory;
 
-	public PostDb(ISptLogger<PostDb> logger, State state,
+	private readonly PreSpt _preSpt;
+
+	public PostDb(ISptLogger<PostDb> logger, State state, PreSpt preSpt,
 				  DatabaseService db, LocaleService localeService, CustomItemService customItemService, ConfigServer configServer,
 				  EmptyBoosterFactory emptyBoosterFactory, SecureContainerFilterUpdater secureContainerFilterUpdater, PouchCompatibilityUpdater pouchCompatibilityUpdater,
 				  CardItemFactory cardItemFactory, BinderFactory binderFactory,
@@ -62,6 +64,7 @@ public sealed class PostDb : IOnLoad
 	{
 		_logger = logger;
 		_state = state;
+		_preSpt = preSpt;
 		_db = db;
 		_localeService = localeService;
 		_customItemService = customItemService;
@@ -91,9 +94,11 @@ public sealed class PostDb : IOnLoad
 	public Task OnLoadAsync(CancellationToken cancellationToken)
 	{
 		_logger.Info("[TTC][Init] Wiring items, traders and loot...");
+		_preSpt.EnsureLoaded();
 		var count = _state.Cards.Count;
 		if (count == 0)
 		{
+			_logger.Error("[TTC][Init] No cards loaded from config/cards.json - check that the mod is installed in SPT/user/mods/TTC with its config folder");
 			return Task.CompletedTask;
 		}
 

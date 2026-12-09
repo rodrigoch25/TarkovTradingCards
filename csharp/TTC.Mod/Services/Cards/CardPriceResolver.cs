@@ -4,7 +4,7 @@ using TTC.Mod.Services.Common;
 
 namespace TTC.Mod.Services.Cards;
 
-[Injectable]
+[Injectable(InjectionType.Singleton)]
 public sealed class CardPriceResolver
 {
     private readonly State _state;

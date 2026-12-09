@@ -6,7 +6,7 @@ using TTC.Mod.Services.Common;
 
 namespace TTC.Mod.Services.Binders;
 
-[Injectable]
+[Injectable(InjectionType.Singleton)]
 /// <summary>
 /// Creates themed binder containers that accept only TTC cards of a given theme.
 /// </summary>

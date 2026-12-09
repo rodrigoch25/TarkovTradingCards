@@ -20,7 +20,7 @@ public enum RandomRewardType
 	BoosterPack         // 5 weighted-random cards + 1 Empty Booster Pack
 }
 
-[Injectable]
+[Injectable(InjectionType.Singleton)]
 /// <summary>
 /// Maps reward crate template IDs to the items they should contain (fixed or random).
 /// Populated by QuestAssortService, consumed by RewardCrateRouter.

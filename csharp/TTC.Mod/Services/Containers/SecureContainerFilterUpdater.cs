@@ -4,7 +4,7 @@ using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 
 namespace TTC.Mod.Services.Containers;
 
-[Injectable]
+[Injectable(InjectionType.Singleton)]
 public sealed class SecureContainerFilterUpdater
 {
     private readonly DatabaseService _db;
