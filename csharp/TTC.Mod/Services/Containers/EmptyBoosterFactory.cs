@@ -53,7 +53,9 @@ public sealed class EmptyBoosterFactory
                 Locales = locales,
                 HandbookParentId = containerBase.category_id,
                 HandbookPriceRoubles = overrideCfg.price > 0 ? overrideCfg.price : null,
-                FleaPriceRoubles = null
+                FleaPriceRoubles = null,
+                // SPT 4.1 throws when adding to the flea price db without a price
+                AddToFleaPriceDb = false
             };
 
             // Build 4x4 grid filtered to TTC cards
@@ -129,7 +131,9 @@ public sealed class EmptyBoosterFactory
                 Locales = locales,
                 HandbookParentId = containerBase.category_id,
                 HandbookPriceRoubles = cfg.price > 0 ? cfg.price : null,
-                FleaPriceRoubles = null
+                FleaPriceRoubles = null,
+                // SPT 4.1 throws when adding to the flea price db without a price
+                AddToFleaPriceDb = false
             };
 
             var props = new TemplateItemProperties
